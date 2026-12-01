@@ -1,6 +1,14 @@
 .venv/
+venv/
 __pycache__/
-originales/
+*.pyc
+~$*
+.DS_Store
 *.xlsx
 *.xls
-incendios_consolidados_auditados.csv
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.gpkg
