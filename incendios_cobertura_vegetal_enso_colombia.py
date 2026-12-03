@@ -1001,10 +1001,20 @@ def integrar_oni_y_generar_exploracion(df: pd.DataFrame) -> pd.DataFrame:
             gdf_plot["densidad_1000km2"] = (
                 gdf_plot["registros_reportados"] / gdf_plot["area_km2"] * 1000.0
             )
-
-            gdf_plot[["dep_key", "area_km2", "registros_reportados", "area_quemada_ha", "densidad_1000km2"]].to_csv(
-                RES_DIR / "densidad_departamental.csv", index=False, encoding="utf-8"
+            gdf_plot["densidad_ha_km2"] = (
+                gdf_plot["area_quemada_ha"] / gdf_plot["area_km2"]
             )
+
+            gdf_plot[
+                [
+                    "dep_key",
+                    "area_km2",
+                    "registros_reportados",
+                    "area_quemada_ha",
+                    "densidad_1000km2",
+                    "densidad_ha_km2",
+                ]
+            ].to_csv(RES_DIR / "densidad_departamental.csv", index=False, encoding="utf-8")
 
             fig_m, ax_m = plt.subplots(figsize=(8, 9))
             gdf_plot.plot(
@@ -1056,6 +1066,23 @@ def integrar_oni_y_generar_exploracion(df: pd.DataFrame) -> pd.DataFrame:
             ax_d.set_axis_off()
             fig_d.savefig(RES_DIR / "mapa_densidad_departamentos.png", dpi=300, bbox_inches="tight")
             plt.close(fig_d)
+
+            fig_ha, ax_ha = plt.subplots(figsize=(8, 9))
+            gdf_plot.plot(
+                column="densidad_ha_km2",
+                cmap="YlOrRd",
+                linewidth=0.35,
+                edgecolor="#4a4a4a",
+                legend=True,
+                legend_kwds={
+                    "label": "Hectáreas reportadas por km² (2002–2025)",
+                    "shrink": 0.65,
+                },
+                ax=ax_ha,
+            )
+            ax_ha.set_axis_off()
+            fig_ha.savefig(RES_DIR / "mapa_densidad_area_departamentos.png", dpi=300, bbox_inches="tight")
+            plt.close(fig_ha)
 
     return serie_oni
 
@@ -1843,7 +1870,10 @@ def main() -> None:
     print(f"  - Meses en serie ONI (2002–2025): {len(serie_oni)} -> {fases_cnt}")
     print("  - Figuras generadas: exploracion.png, tamanos_region_ENSO.png, sensibilidad_ampliada_v3_curva.png")
     if (RES_DIR / "mapa_departamentos.png").exists():
-        print("  - Mapas coropléticos: mapa_departamentos.png, mapa_densidad_departamentos.png")
+        print(
+            "  - Mapas coropléticos: mapa_departamentos.png, "
+            "mapa_densidad_departamentos.png, mapa_densidad_area_departamentos.png"
+        )
 
     imprimir_bloque("4. PANEL DEPARTAMENTO × MES Y REGLA DE COBERTURA ANUAL (K)")
     panel_final, m_panel = construir_panel_departamental(df_eventos, serie_oni)
